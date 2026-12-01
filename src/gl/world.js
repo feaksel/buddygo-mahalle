@@ -1,4 +1,16 @@
 import * as THREE from 'three'
+import { RGBELoader } from 'three/addons/loaders/RGBELoader.js'
+import {
+  EffectComposer,
+  RenderPass,
+  EffectPass,
+  BloomEffect,
+  VignetteEffect,
+  ToneMappingEffect,
+  ToneMappingMode,
+  SMAAEffect,
+} from 'postprocessing'
+import { N8AOPostPass } from 'n8ao'
 import { buildDog } from './dog.js'
 
 /**
@@ -9,8 +21,8 @@ import { buildDog } from './dog.js'
 
 const C = {
   bg: 0xf3ede3,
-  ground: 0xe4dccd,
-  road: 0xcfc5b4,
+  ground: 0xd8cebb,
+  road: 0xc6bba7,
   grass: 0x9fb08a,
   walls: [0xd9a08a, 0xc9d2b6, 0xe8ddc9, 0xafc3c9, 0xe0b99a, 0xd6cfe0],
   roofs: [0xb8735c, 0x8d9a78, 0xa8917a, 0x7f95a0],
@@ -24,14 +36,14 @@ export function createWorld2(canvas, { reduced = false } = {}) {
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, portrait() ? 1.5 : 1.9))
   renderer.setSize(window.innerWidth, window.innerHeight, false)
   renderer.outputColorSpace = THREE.SRGBColorSpace
-  renderer.toneMapping = THREE.ACESFilmicToneMapping
-  renderer.toneMappingExposure = 1.02
+  // postprocessing zinciri kullanıldığı için tone mapping sonda yapılır
+  renderer.toneMapping = THREE.NoToneMapping
   renderer.shadowMap.enabled = !reduced
   renderer.shadowMap.type = THREE.PCFSoftShadowMap
 
   const scene = new THREE.Scene()
   scene.background = new THREE.Color(C.bg)
-  scene.fog = new THREE.Fog(C.bg, 46, 92)
+  scene.fog = new THREE.Fog(C.bg, 58, 118)
 
   const camera = new THREE.PerspectiveCamera(34, window.innerWidth / window.innerHeight, 0.1, 200)
 
@@ -171,9 +183,48 @@ export function createWorld2(canvas, { reduced = false } = {}) {
   const pinGeoTip = new THREE.ConeGeometry(0.46, 0.95, 20)
   const pins = []
 
+  // pinlerin çatıya oturması için yumuşak blob gölge
+  const pinShadowTex = (() => {
+    const s = 96
+    const c = document.createElement('canvas')
+    c.width = c.height = s
+    const ctx = c.getContext('2d')
+    const g = ctx.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s / 2)
+    g.addColorStop(0, 'rgba(40,32,24,0.55)')
+    g.addColorStop(0.55, 'rgba(40,32,24,0.22)')
+    g.addColorStop(1, 'rgba(40,32,24,0)')
+    ctx.fillStyle = g
+    ctx.fillRect(0, 0, s, s)
+    const t = new THREE.CanvasTexture(c)
+    t.colorSpace = THREE.SRGBColorSpace
+    return t
+  })()
+
+  const PIN_BASE = new THREE.Color(0xc4491f)
+  const PIN_HOT = new THREE.Color(0xffa06a)
+
+  // hover halosu: additive sprite, HDR renk sayesinde bloom'a giriyor
+  const glowTex = (() => {
+    const s = 128
+    const c = document.createElement('canvas')
+    c.width = c.height = s
+    const ctx = c.getContext('2d')
+    const g = ctx.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s / 2)
+    g.addColorStop(0, 'rgba(255,214,170,1)')
+    g.addColorStop(0.35, 'rgba(255,150,90,0.55)')
+    g.addColorStop(1, 'rgba(255,120,60,0)')
+    ctx.fillStyle = g
+    ctx.fillRect(0, 0, s, s)
+    const t = new THREE.CanvasTexture(c)
+    t.colorSpace = THREE.SRGBColorSpace
+    return t
+  })()
+
   pinTargets.forEach((t, idx) => {
-    const mat = new THREE.MeshStandardMaterial({ color: C.pin, roughness: 0.45, emissive: C.pin, emissiveIntensity: 0 })
+    // pin lit değil: güçlü güneş + HDRI altında standart malzeme doygunluğunu kaybediyor
+    const mat = new THREE.MeshBasicMaterial({ color: PIN_BASE.clone() })
     const g = new THREE.Group()
+    g.scale.setScalar(1.5)
 
     const head = new THREE.Mesh(pinGeoHead, mat)
     head.position.y = 0.55
@@ -195,14 +246,37 @@ export function createWorld2(canvas, { reduced = false } = {}) {
 
     g.position.set(t.x, t.y + 1.2, t.z)
     pinGroup.add(g)
-    pins.push({ group: g, mat, base: t.y + 1.2, phase: idx * 0.9, hover: 0 })
+
+    const shadow = new THREE.Mesh(
+      new THREE.PlaneGeometry(2.1, 2.1),
+      new THREE.MeshBasicMaterial({ map: pinShadowTex, transparent: true, depthWrite: false, opacity: 0.55 })
+    )
+    shadow.rotation.x = -Math.PI / 2
+    shadow.position.set(t.x, t.y + 0.04, t.z)
+    pinGroup.add(shadow)
+
+    const glow = new THREE.Sprite(
+      new THREE.SpriteMaterial({
+        map: glowTex,
+        color: new THREE.Color(2.8, 1.8, 1.15),
+        transparent: true,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+        opacity: 0,
+      })
+    )
+    glow.scale.setScalar(3.1)
+    glow.position.set(0, 0.5, 0)
+    g.add(glow)
+
+    pins.push({ group: g, mat, base: t.y + 1.2, phase: idx * 0.9, hover: 0, shadow, glow })
   })
 
   /* ---------------- lights (daylight) ---------------- */
-  const hemi = new THREE.HemisphereLight(0xfff8ee, 0xd9cfbe, 1.25)
+  const hemi = new THREE.HemisphereLight(0xfff8ee, 0xc9bda8, 0.72)
   scene.add(hemi)
 
-  const sun = new THREE.DirectionalLight(0xfff2d8, 2.3)
+  const sun = new THREE.DirectionalLight(0xfff2d8, 3.4)
   sun.position.set(22, 30, 14)
   sun.castShadow = renderer.shadowMap.enabled
   if (sun.castShadow) {
@@ -224,6 +298,47 @@ export function createWorld2(canvas, { reduced = false } = {}) {
   bounce.position.set(-18, 6, -12)
   scene.add(bounce)
 
+  /* ---------------- environment: Poly Haven HDRI (CC0) ---------------- */
+  // Gerçek gökyüzü ışığı + yansımalar. Arka plan krem kalıyor (editoryal dil),
+  // HDRI yalnızca environment olarak kullanılıyor.
+  new RGBELoader().load(
+    './hdri/belfast_sunset_1k.hdr',
+    (hdr) => {
+      hdr.mapping = THREE.EquirectangularReflectionMapping
+      const pmrem = new THREE.PMREMGenerator(renderer)
+      pmrem.compileEquirectangularShader()
+      scene.environment = pmrem.fromEquirectangular(hdr).texture
+      scene.environmentIntensity = 0.9
+      hdr.dispose()
+      pmrem.dispose()
+    },
+    undefined,
+    () => console.warn('[mahalle] HDRI yüklenemedi, mevcut ışıklarla devam ediliyor')
+  )
+
+  /* ---------------- dust motes (derinlik hissi, çok ucuz) ---------------- */
+  const moteCount = portrait() ? 130 : 320
+  const moteGeo = new THREE.BufferGeometry()
+  const motePos = new Float32Array(moteCount * 3)
+  for (let i = 0; i < moteCount; i++) {
+    motePos[i * 3] = (Math.random() - 0.5) * 46
+    motePos[i * 3 + 1] = Math.random() * 13 + 0.6
+    motePos[i * 3 + 2] = (Math.random() - 0.5) * 46
+  }
+  moteGeo.setAttribute('position', new THREE.BufferAttribute(motePos, 3))
+  const motes = new THREE.Points(
+    moteGeo,
+    new THREE.PointsMaterial({
+      color: 0xffe9c4,
+      size: 0.42,
+      sizeAttenuation: true,
+      transparent: true,
+      opacity: 0.42,
+      depthWrite: false,
+    })
+  )
+  scene.add(motes)
+
   /* ---------------- camera rig ---------------- */
   const target = new THREE.Vector3(0, 1.6, 0)
   const camPos = new THREE.Vector3()
@@ -231,6 +346,7 @@ export function createWorld2(canvas, { reduced = false } = {}) {
   let smooth = 0
   let hoverIndex = -1
   let hoverEase = 0
+  let introT = 0
 
   function radius() {
     return portrait() ? 34 : 27
@@ -238,12 +354,18 @@ export function createWorld2(canvas, { reduced = false } = {}) {
 
   function place() {
     const p = smooth
-    const angle = -0.62 + p * 1.15
-    const r = radius() - p * 1.6
-    const h = (portrait() ? 20 : 16.5) + p * 2.2
+    const k = introT * introT * (3 - 2 * introT) // smoothstep giriş
+    // hizmetler bölümünde (p≈0.3) kamera geri çekilir: beş pin de kadrajda kalsın
+    const servicesPull = Math.sin(Math.min(1, Math.max(0, (p - 0.06) / 0.52)) * Math.PI) * 8
+    const angle = -0.62 + p * 1.15 - (1 - k) * 0.55
+    const r = radius() - p * 1.6 + (1 - k) * 22 + servicesPull
+    const h = (portrait() ? 20 : 16.5) + p * 2.2 + (1 - k) * 13 + servicesPull * 0.55
     camPos.set(Math.cos(angle) * r, h, Math.sin(angle) * r)
     camera.position.copy(camPos)
     camera.lookAt(target)
+    // hizmetler bölümünde mahalleyi sağa kaydır: pinler metin kolonunun dışında kalsın
+    camera.translateX(-servicesPull * 0.34)
+    camera.updateMatrixWorld()
   }
 
   place()
@@ -256,9 +378,42 @@ export function createWorld2(canvas, { reduced = false } = {}) {
     camera.updateProjectionMatrix()
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, portrait() ? 1.5 : 1.9))
     renderer.setSize(w, h, false)
+    if (typeof composer !== 'undefined' && composer) {
+      composer.setSize(w, h)
+      if (aoPass) aoPass.setSize(w, h)
+    }
     place()
   }
   window.addEventListener('resize', resize)
+
+  /* ---------------- postprocessing (pmndrs + N8AO) ---------------- */
+  const composer = new EffectComposer(renderer, { frameBufferType: THREE.HalfFloatType })
+  composer.addPass(new RenderPass(scene, camera))
+
+  let aoPass = null
+  // N8AO yarım çözünürlükte bulanıklık katıyor; sahne zaten gerçek gölge kullanıyor.
+  // Kapalı tutuluyor, gerekirse tek satırla açılır.
+  if (false && !portrait() && !reduced) {
+    aoPass = new N8AOPostPass(scene, camera, window.innerWidth, window.innerHeight)
+    aoPass.configuration.aoRadius = 1.6
+    aoPass.configuration.distanceFalloff = 1.0
+    aoPass.configuration.intensity = 2.4
+    aoPass.configuration.halfRes = true
+    if (typeof aoPass.setQualityMode === 'function') aoPass.setQualityMode('medium')
+    composer.addPass(aoPass)
+  }
+
+  const bloom = new BloomEffect({
+    mipmapBlur: true,
+    luminanceThreshold: 1.0,
+    luminanceSmoothing: 0.06,
+    intensity: 1.5,
+    radius: 0.62,
+  })
+  const vignette = new VignetteEffect({ offset: 0.26, darkness: 0.52 })
+  const tone = new ToneMappingEffect({ mode: ToneMappingMode.ACES_FILMIC })
+  const usePost = !location.search.includes('nopost')
+  composer.addPass(new EffectPass(camera, bloom, vignette, tone, new SMAAEffect()))
 
   /* ---------------- loop ---------------- */
   let raf = 0
@@ -271,21 +426,31 @@ export function createWorld2(canvas, { reduced = false } = {}) {
     t += dt
 
     smooth += (progress - smooth) * (reduced ? 1 : 0.07)
+    introT = Math.min(1, introT + dt / (reduced ? 0.2 : 2.4))
     place()
 
     dog.animate(t, 0.75)
+
+    // dust motes drift slowly, so the air reads as alive
+    motes.position.y = Math.sin(t * 0.18) * 0.35
+    motes.rotation.y = t * 0.012
 
     pins.forEach((p, i) => {
       const wanted = i === hoverIndex ? 1 : 0
       p.hover += (wanted - p.hover) * 0.14
       const bob = Math.sin(t * 1.1 + p.phase) * 0.22
       p.group.position.y = p.base + bob + p.hover * 0.55
-      const s = 1 + p.hover * 0.42
+      const s = 1.5 + p.hover * 0.45
       p.group.scale.setScalar(s)
-      p.mat.emissiveIntensity = p.hover * 0.45
+      p.mat.color.copy(PIN_BASE).lerp(PIN_HOT, p.hover)
+      p.glow.material.opacity = p.hover * 0.85
+      // pin yükseldikçe gölgesi yayılıp soluyor
+      p.shadow.material.opacity = 0.55 - p.hover * 0.2
+      p.shadow.scale.setScalar(1 + p.hover * 0.3)
     })
 
-    renderer.render(scene, camera)
+    if (usePost) composer.render(dt)
+    else renderer.render(scene, camera)
     if (onFrame) onFrame()
     raf = requestAnimationFrame(frame)
   }

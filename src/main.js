@@ -65,14 +65,15 @@ function placeTip() {
     return
   }
 
-  // keep the chip clear of the header
+  // keep the chip clear of the header and inside the viewport
   const y = Math.max(p.y, 118)
-  pinTip.style.transform = `translate3d(${Math.round(p.x)}px, ${Math.round(y)}px, 0) translate(-50%, -130%)`
+  const x = Math.min(Math.max(p.x, 96), window.innerWidth - 96)
+  pinTip.style.transform = `translate3d(${Math.round(x)}px, ${Math.round(y)}px, 0) translate(-50%, -130%)`
 
   if (activeRowRect) {
     const x1 = activeRowRect.right - 10
     const y1 = activeRowRect.top + activeRowRect.height / 2
-    const dx = p.x - 26 - x1
+    const dx = x - 26 - x1
     const dy = y - y1
     const len = Math.hypot(dx, dy)
     const ang = Math.atan2(dy, dx)

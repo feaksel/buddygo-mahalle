@@ -107,8 +107,8 @@ body::before {
   z-index: 1;
   pointer-events: none;
   background:
-    linear-gradient(100deg, rgba(243, 237, 227, 0.94) 0%, rgba(243, 237, 227, 0.82) 38%, rgba(243, 237, 227, 0) 62%),
-    radial-gradient(120% 90% at 80% 100%, rgba(243, 237, 227, 0) 40%, rgba(243, 237, 227, 0.7) 100%);
+    linear-gradient(100deg, rgba(243, 237, 227, 0.9) 0%, rgba(243, 237, 227, 0.38) 26%, rgba(243, 237, 227, 0) 44%),
+    radial-gradient(130% 100% at 78% 100%, rgba(243, 237, 227, 0) 58%, rgba(243, 237, 227, 0.34) 100%);
 }
 @media (max-width: 900px) {
   body::before {
@@ -320,7 +320,18 @@ main { position: relative; z-index: 2; }
 .sec__head--tight { margin-bottom: 30px; }
 .sec > * { max-width: var(--max); margin-inline: auto; }
 
-.sec--services { background: linear-gradient(180deg, rgba(243, 237, 227, 0) 0%, rgba(243, 237, 227, 0.86) 12%, rgba(243, 237, 227, 0.86) 88%, rgba(243, 237, 227, 0) 100%); }
+.sec--services {
+  /* perde tüm genişliğe yayıldığında 3B haritayı yıkıyordu: sadece metin kolonu */
+  background: none;
+}
+.sec--services::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: min(760px, 54%);
+  pointer-events: none;
+  background: linear-gradient(90deg, rgba(243, 237, 227, 0.97) 0%, rgba(243, 237, 227, 0.93) 58%, rgba(243, 237, 227, 0) 100%);
+}
 .sec--guarantee { background: linear-gradient(180deg, rgba(236, 228, 215, 0) 0%, rgba(236, 228, 215, 0.92) 14%, rgba(236, 228, 215, 0.92) 86%, rgba(236, 228, 215, 0) 100%); }
 .sec--voices, .sec--steps { background: linear-gradient(180deg, rgba(243, 237, 227, 0) 0%, rgba(243, 237, 227, 0.75) 16%, rgba(243, 237, 227, 0.75) 84%, rgba(243, 237, 227, 0) 100%); }
 

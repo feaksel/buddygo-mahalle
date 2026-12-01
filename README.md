@@ -24,3 +24,14 @@ npm run preview  # dist'i 4174'te servis eder
 ## QA
 - 1440×900 ve 390×844'te ölçüldü: 61 FPS, 0 konsol hatası, yatay taşma 0
 - Mobilde 5 iğnenin 3'ü kadrajda (portre kamera mesafesi)
+
+## Görsel şov katmanı (v2)
+- **Poly Haven HDRI** — `belfast_sunset_puresky_1k.hdr` (CC0, polyhaven.com). Gerçek gökyüzü ışığı
+  ve yansımalar; arka plan krem kalıyor.
+- **pmndrs/postprocessing** — Bloom + Vignette + ACES tone mapping + SMAA, HalfFloat buffer.
+- **Sinematik giriş** — kamera 2,4 sn'de uzaktan yerleşiyor (smoothstep).
+- **Atmosferik toz** — 320 parçacık, sürüklenme.
+- **Pin etkileşimi** — HDR glow sprite (additive) hover'da bloom'a giriyor; pin rengi
+  `PIN_BASE → PIN_HOT` arasında lerp; temas gölgesi yayılıyor.
+- Düz renk pinler (`MeshBasicMaterial`): güçlü güneş + HDRI altında lit malzeme doygunluğunu
+  kaybediyordu, ölçülerek düzeltildi.
