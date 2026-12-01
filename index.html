@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>buddygo.co — Mahallende bir bakıcı var</title>
+<meta name="description" content="BuddyGo: mahallendeki doğrulanmış köpek ve kedi bakıcıları. Gezdirme, yatılı bakım, günlük bakım, ev ziyareti." />
+<meta name="theme-color" content="#f3ede3" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..800;1,9..144,300..700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='50' fill='%23d2603a'/><circle cx='50' cy='58' r='13' fill='%23fff6ee'/><circle cx='34' cy='40' r='7' fill='%23fff6ee'/><circle cx='50' cy='34' r='7' fill='%23fff6ee'/><circle cx='66' cy='40' r='7' fill='%23fff6ee'/></svg>" />
+  <script type="module" crossorigin src="./assets/index-B2zVIlh_.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-CYucbkWg.css">
+</head>
+<body>
+  <canvas id="scene" aria-hidden="true"></canvas>
+
+  <div class="pintip" id="pinTip" aria-hidden="true">
+    <span class="pintip__name"></span>
+    <span class="pintip__meta"></span>
+  </div>
+
+  <header class="bar">
+    <a class="logo" href="#top">
+      <span class="logo__paw" aria-hidden="true">
+        <svg viewBox="0 0 100 100" width="20" height="20"><circle cx="50" cy="60" r="15" fill="currentColor"/><circle cx="33" cy="41" r="8" fill="currentColor"/><circle cx="50" cy="34" r="8" fill="currentColor"/><circle cx="67" cy="41" r="8" fill="currentColor"/></svg>
+      </span>
+      buddygo<span class="logo__tld">.co</span>
+    </a>
+    <nav class="bar__nav">
+      <a href="#hizmetler">Hizmetler</a>
+      <a href="#nasil">Nasıl çalışır</a>
+      <a href="#garanti">Garanti</a>
+    </nav>
+    <a class="pill" href="#app">Hemen indir</a>
+  </header>
+
+  <aside class="rail" aria-hidden="true">
+    <span class="rail__count" id="railCount">01</span>
+    <span class="rail__line"><i id="railFill"></i></span>
+    <span class="rail__total">05</span>
+  </aside>
+
+  <main id="top">
+    <section class="hero" data-sec data-n="01">
+      <div class="hero__copy">
+        <p class="kicker">Köpek · kedi · mahalle</p>
+        <h1 class="display">
+          Mahallende<br />
+          bir <em>bakıcı</em><br />
+          var.
+        </h1>
+        <p class="intro">
+          Doğrulanmış bakıcılar, güvenli ödeme, kapı komşusu mesafesinde.
+          Köpeğini gezdir, tatile çıkarken evinde bırak, kedini günübirlik emanet et.
+        </p>
+        <div class="hero__actions">
+          <a class="pill pill--solid" href="#app">Hemen bakıcı bul</a>
+          <a class="link" href="#hizmetler">Hizmetlere bak <span aria-hidden="true">→</span></a>
+        </div>
+        <dl class="stats">
+          <div><dt>4,9</dt><dd>ortalama puan</dd></div>
+          <div><dt>2.400+</dt><dd>rezervasyon</dd></div>
+          <div><dt>&lt; 1 km</dt><dd>ortalama mesafe</dd></div>
+        </dl>
+      </div>
+      <p class="hint">İğneler mahallendeki bakıcılar · ortalama 400 m mesafe</p>
+    </section>
+
+    <section class="sec sec--services" id="hizmetler" data-sec data-n="02">
+      <header class="sec__head">
+        <span class="tag">Hizmetler</span>
+        <h2 class="h2">Beş hizmet,<br />tek mahalle.</h2>
+      </header>
+
+      <ol class="svc" id="svcList">
+        <li class="svc__row" data-pin="0" data-sec="0">
+          <span class="svc__n">01</span>
+          <h3>Köpek Gezdirme</h3>
+          <p>Köpeğin mahallende yürüyüşe çıkar. Yoğun günler ve fazla enerjisi olan köpekler için.</p>
+          <span class="svc__meta">30–60 dk</span>
+        </li>
+        <li class="svc__row" data-pin="1" data-sec="1">
+          <span class="svc__n">02</span>
+          <h3>Yatılı Bakım</h3>
+          <p>Evcil dostun bakıcının evinde kalır, ailenin bir parçası gibi. Tatil ve seyahat için.</p>
+          <span class="svc__meta">gece</span>
+        </li>
+        <li class="svc__row" data-pin="2" data-sec="2">
+          <span class="svc__n">03</span>
+          <h3>Günlük Bakım</h3>
+          <p>Sabah bırak, akşam al. Günü bakıcının evinde, oyun ve dinlenmeyle geçirir.</p>
+          <span class="svc__meta">gündüz</span>
+        </li>
+        <li class="svc__row" data-pin="3" data-sec="3">
+          <span class="svc__n">04</span>
+          <h3>Yatılı Ziyaret</h3>
+          <p>Bakıcı evinde kalır; ev ve evcil dostun birlikte gözetilir.</p>
+          <span class="svc__meta">gece</span>
+        </li>
+        <li class="svc__row" data-pin="4" data-sec="4">
+          <span class="svc__n">05</span>
+          <h3>Ev Ziyareti</h3>
+          <p>Oyun, mama, lazımlık molası ve kum temizliği için kısa ziyaretler.</p>
+          <span class="svc__meta">20–40 dk</span>
+        </li>
+      </ol>
+    </section>
+
+    <section class="sec sec--steps" id="nasil" data-sec data-n="03">
+      <header class="sec__head">
+        <span class="tag">Nasıl çalışır</span>
+        <h2 class="h2">Üç adım,<br />ikisi ücretsiz.</h2>
+      </header>
+      <div class="steps">
+        <article class="step">
+          <span class="step__n">01</span>
+          <h3>Bakıcıyı bul</h3>
+          <p>En yakın, tecrübeli ve doğrulanmış bakıcıları listele. Filtrele, profilleri oku.</p>
+          <span class="step__free">Ücretsiz</span>
+        </article>
+        <article class="step">
+          <span class="step__n">02</span>
+          <h3>Buluşma ayarla</h3>
+          <p>Bakıcıyla tanış, evini ve evcil dostunu gör. İçin rahat olsun.</p>
+          <span class="step__free">Ücretsiz</span>
+        </article>
+        <article class="step">
+          <span class="step__n">03</span>
+          <h3>Güvenle öde</h3>
+          <p>Ödeme platform üzerinden; esnek iptal ve BuddyGo Garantisi devrede.</p>
+          <span class="step__free step__free--accent">Garanti</span>
+        </article>
+      </div>
+    </section>
+
+    <section class="sec sec--guarantee" id="garanti" data-sec data-n="04">
+      <div class="guarantee">
+        <header class="sec__head sec__head--tight">
+          <span class="tag">Garanti</span>
+          <h2 class="h2">Rezerve ettiğin her hizmet<br /><em>BuddyGo Garantisi</em> altında.</h2>
+        </header>
+        <ul class="rules">
+          <li><span>01</span><div><b>Kimlik doğrulama</b><p>Tüm bakıcılar titiz bir kimlik doğrulama sürecinden geçer.</p></div></li>
+          <li><span>02</span><div><b>Telefon onayı</b><p>İletişim güvenliği için telefon numarası onayı zorunludur.</p></div></li>
+          <li><span>03</span><div><b>Adli sicil kontrolü</b><p>Kapsamlı güvenlik politikamız gereği adli sicil kontrolleri sağlanır.</p></div></li>
+          <li><span>04</span><div><b>Şeffaf bilgi akışı</b><p>Evcil dostunun durumu hakkında kesintisiz bilgi aktarılır.</p></div></li>
+          <li><span>05</span><div><b>Güvenli ödeme</b><p>Güvenli ödeme altyapısı ve esnek iptal politikası.</p></div></li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="sec sec--voices" data-sec data-n="05">
+      <figure class="voice">
+        <blockquote>
+          “Koray harika biri, her şey çok düzenli ilerliyor ve köpeğimizle büyük bir titizlikle ilgileniyor.
+          Gözümüz hiç arkada kalmadan rahatça emanet edebiliyoruz.”
+        </blockquote>
+        <figcaption>Liza R. — Josie’nin annesi</figcaption>
+      </figure>
+      <figure class="voice voice--sm">
+        <blockquote>
+          “Baştan sona her şey oldukça düzenli, ilgili ve güven vericiydi. İçimizde en ufak bir tereddüt kalmadan ayrıldık.”
+        </blockquote>
+        <figcaption>Semih Ö. — Leo’nun babası</figcaption>
+      </figure>
+    </section>
+
+    <section class="sec sec--app" id="app" data-sec data-n="05">
+      <div class="appcard">
+        <div>
+          <span class="tag tag--light">BuddyGo Uygulaması</span>
+          <h2 class="h2 h2--light">Bakıcın cebinde.</h2>
+          <p class="appcard__copy">Rezervasyon, mesajlaşma, fotoğraflar ve ödeme — tek yerde.</p>
+        </div>
+        <a class="pill pill--cream" href="https://buddygo.co" target="_blank" rel="noopener">Hemen indir</a>
+      </div>
+      <footer class="foot">
+        <span>buddygo.co</span>
+        <span>Köpek gezdirme · Yatılı bakım · Günlük bakım · Ziyaret</span>
+        <span>Bu sayfa bir tasarım çalışmasıdır.</span>
+      </footer>
+    </section>
+  </main>
+
+  <noscript><div class="noscript">Bu sayfa 3D sahne kullanır; içerik JavaScript olmadan da okunur.</div></noscript>
+</body>
+</html>
